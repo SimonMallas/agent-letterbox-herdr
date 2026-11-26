@@ -375,6 +375,7 @@ resolve_action_ref() {
       printf '%s\n' "$fast_path"
       return 0
     fi
+    [[ "$fast_status" -eq 4 ]] && return 1
     [[ "$fast_status" -eq 1 ]] && return 91
   fi
   case "$scope" in
