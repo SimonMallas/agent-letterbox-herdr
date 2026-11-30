@@ -186,6 +186,12 @@ reg_pane="$(awk -F '\t' '$1=="alpha"{print $2; exit}' "$box/herdr-agents.tsv")"
   exit 1
 }
 
+diagnostic="$(LETTERBOX_DIR="$box" LETTERBOX_AGENT=alpha HERDR_ENV=1 HERDR_PANE_ID="$reg_pane" HERDR_SOCKET_PATH="$socket_path" "$letterbox" doctor)"
+printf '%s\n' "$diagnostic" | grep -Fx 'registration: ok' >/dev/null || {
+  echo "live registration diagnostic failed: $diagnostic" >&2; exit 1;
+}
+printf '%s\n' 'herdr doctor live registration: PASS'
+
 # --- registry-first doorbell (patterns empty) ---
 LETTERBOX_DIR="$box" \
 LETTERBOX_HERDR_REGISTRY="$box/herdr-agents.tsv" \

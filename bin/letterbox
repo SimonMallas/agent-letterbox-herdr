@@ -1503,6 +1503,39 @@ print_unresolved_rings() { # $1=recipient whose inbox is being checked
   [[ "$ng" -eq 1 ]] || shopt -u nullglob
 }
 
+registration_diagnostic() {
+  if command -v python3 >/dev/null 2>&1 && [[ -f "$SCRIPT_DIR/../lib/doctor/doctor.py" ]]; then
+    python3 -I -B "$SCRIPT_DIR/../lib/doctor/doctor.py" "$1" "$BOX" "$ME" || printf 'registration: unknown (diagnostic failed)\n'
+  else
+    printf 'registration: unknown (diagnostic unavailable)\n'
+  fi
+}
+
+cmd_desk() {
+  local launcher
+  launcher="$(type -P letterbox-desk || true)"
+  [[ -n "$launcher" ]] || die 'Letterbox Desk launcher not found on PATH. Install Letterbox Desk: https://github.com/SimonMallas/letterbox-desk'
+  if [[ $# -eq 0 ]]; then
+    exec "$launcher" launch
+  fi
+  if [[ "$1" == update ]]; then
+    shift
+    if [[ $# -eq 0 ]] || { [[ $# -eq 1 ]] && [[ "$1" == --yes ]]; }; then
+      exec "$launcher" update "$@"
+    fi
+  fi
+  die 'usage: letterbox desk [update [--yes]]'
+}
+
+cmd_doctor() {
+  [[ $# -eq 0 ]] || die 'usage: letterbox doctor'
+  if command -v python3 >/dev/null 2>&1 && [[ -f "$SCRIPT_DIR/../lib/doctor/doctor.py" ]]; then
+    python3 -I -B "$SCRIPT_DIR/../lib/doctor/doctor.py" doctor "$BOX" "$ME"
+  else
+    printf 'registration: unknown (diagnostic unavailable)\nphone relay: unknown\nDesk: unknown\n'
+  fi
+}
+
 cmd_check() {
   local who="" recent=false thread="" maps=false
   while [[ $# -gt 0 ]]; do
@@ -1552,6 +1585,7 @@ cmd_check() {
     done <<< "$fast_output"
     print_unresolved_rings "$who"
     if [[ "$who" == "$ME" ]]; then
+      registration_diagnostic check
       doorbell_line
       tidy_line
       notes_map --summary
@@ -1611,6 +1645,7 @@ cmd_check() {
   print_unresolved_rings "$who"
   # Filing and notes are this seat's own: neither line when checking another inbox.
   if [[ "$who" == "$ME" ]]; then
+    registration_diagnostic check
     doorbell_line
     tidy_line
     notes_map --summary
@@ -2091,9 +2126,11 @@ cmd_help() {
       'views:   view=owed to=<agent> [--limit N]' 'See docs/query.md.';;
     lint-notes) printf '%s\n' 'usage: letterbox lint-notes [--notes-dir PATH] [--json] [--baseline]' \
       'Needs LETTERBOX_AGENT, and LETTERBOX_NOTES_DIR or --notes-dir. See docs/lint-notes.md.';;
+    doctor) echo 'usage: letterbox doctor';;
+    desk) echo 'usage: letterbox desk [update [--yes]]';;
     herdr) echo 'usage: letterbox herdr {setup|run|register|unregister|status}';;
     *) printf '%s\n' 'usage: letterbox <command> ...' \
-      'commands: init send check query lint-notes read progress nudge ring token reply file done lock unlock status herdr --version' \
+      'commands: init send check doctor desk query lint-notes read progress nudge ring token reply file done lock unlock status herdr --version' \
       'For one command: letterbox <command> --help';;
   esac
 }
@@ -2106,7 +2143,7 @@ case "${1:-}" in
 esac
 case "${1:-}" in
   --version|-V|version) cmd_version;;
-  init) shift; cmd_init "$@";; send) shift; cmd_send "$@";; check) shift; cmd_check "$@";;
+  init) shift; cmd_init "$@";; send) shift; cmd_send "$@";; check) shift; cmd_check "$@";; doctor) shift; cmd_doctor "$@";; desk) shift; cmd_desk "$@";;
   reply) shift; cmd_reply "$@";; file) shift; cmd_file "$@";; done) shift; cmd_done "$@";;
   progress) shift; cmd_progress "$@";; read) shift; cmd_read "$@";;
   nudge) shift; cmd_nudge "$@";; ring) shift; cmd_ring "$@";; token) shift; cmd_token "$@";;

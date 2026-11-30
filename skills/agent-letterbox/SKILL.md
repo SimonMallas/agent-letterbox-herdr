@@ -62,6 +62,8 @@ Any ring that has no doorbell set (a Bridge service, or `send --now`, `reply --n
    letterbox check
    ```
 
+3. Run `letterbox doctor` once at session start. Unknown is not proof of health or failure. To check a phone relay, set `ALB_BINARY` and `ALB_ROOT` to its absolute executable and root paths.
+
    Open work lists live first, stale last (>14d silence marked `STALE <age>`). Task letters show `[UNACKED]` or `[ACCEPTED]`. Sidecar files are not extra mail. `check` never prints bodies — use `letterbox read <id|display-id|token>` for the exact letter.
 
 ## Task vs non-task
