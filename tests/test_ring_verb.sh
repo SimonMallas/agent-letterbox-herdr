@@ -71,6 +71,19 @@ expect_line "dead pane is surface_not_found" \
   'doorbell-outcome v=1 outcome=no_live_surface reason=surface_not_found target=-' \
   LETTERBOX_HERDR_SUBMIT=1 HERDR_FAKE_GET=fail
 
+# An explicit adapter must receive the same box selected by the pointer.
+mkdir -p "$ROOT/config/agent-letterbox"
+printf '%s\n' "$ROOT/box" > "$ROOT/config/agent-letterbox/default-dir"
+cat > "$ROOT/box-adapter" <<'ADAPTER'
+#!/usr/bin/env bash
+[[ "${LETTERBOX_DIR:-}" == "$EXPECTED_BOX" ]] || exit 1
+printf 'doorbell-outcome v=1 outcome=submitted reason=- target=surface:1\n'
+ADAPTER
+chmod +x "$ROOT/box-adapter"
+explicit="$(env -u LETTERBOX_DIR XDG_CONFIG_HOME="$ROOT/config" LETTERBOX_DOORBELL="$ROOT/box-adapter" EXPECTED_BOX="$(cd -P "$ROOT/box" && pwd -P)" "$EDITION/bin/letterbox" ring agent info "$ID")"
+[[ "$explicit" == 'doorbell-outcome v=1 outcome=submitted reason=- target=surface:1' ]] || bad "explicit adapter receives selected box ($explicit)"
+ok "explicit adapter receives selected box"
+
 probe="$("$ROOT/lb" ring alb-doctor-probe info 1970-01-01T000000-alb-probe-00000000)"
 [[ "$probe" == 'doorbell-outcome v=1 outcome=no_live_surface reason=surface_not_found target=-' ]] \
   && ok "Bridge capability probe emits one outcome" \
