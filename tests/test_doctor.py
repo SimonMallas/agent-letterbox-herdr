@@ -10,7 +10,7 @@ base = Path(__file__).resolve().parents[1]
 spec = importlib.util.spec_from_file_location('doctor', base / 'lib/doctor/doctor.py')
 d = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(d)
-EDITION = base.name.split('-extras-')[1].split('-')[0]
+EDITION = 'herdr'
 
 class Registration(unittest.TestCase):
     def test_live_stale_unavailable(self):
