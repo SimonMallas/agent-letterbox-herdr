@@ -1,6 +1,7 @@
 import importlib.util
 import json
 import os
+import sys
 from pathlib import Path
 import tempfile
 import unittest
@@ -41,6 +42,28 @@ class Registration(unittest.TestCase):
                             self.assertIn(want, d.registration(box, 'a'))
                 with patch.dict(os.environ, {}, clear=True):
                     self.assertIn('unknown', d.registration(box, 'a'))
+
+class CheckRegistrationOutputTests(unittest.TestCase):
+    def output(self, mode, result):
+        from contextlib import redirect_stdout
+        from io import StringIO
+        out = StringIO()
+        with patch.object(sys, 'argv', ['doctor.py', mode, '/scratch/box', 'agent']), \
+                patch.object(d, 'registration', return_value=result), \
+                patch.object(d, 'bridge', return_value='unknown'), \
+                patch.object(d, 'desk', return_value='unknown'), redirect_stdout(out):
+            d.main()
+        return out.getvalue()
+
+    def test_check_quiet_for_unknown_but_keeps_actionable_and_doctor_output(self):
+        for reason in ('caller unavailable', 'registration unreadable', 'diagnostic unavailable'):
+            result = 'unknown (' + reason + ')'
+            self.assertEqual(self.output('check', result), '')
+            self.assertIn('registration: ' + result, self.output('doctor', result))
+        self.assertEqual(self.output('check', 'ok'), '')
+        for state in ('not registered', 'stale', 'mismatch'):
+            self.assertIn('registration: ' + state, self.output('check', state))
+
 
 if __name__ == '__main__':
     unittest.main()
