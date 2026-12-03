@@ -27,6 +27,7 @@ test:
 	python3 -B tests/test_desk_dispatch.py
 	python3 -B tests/test_query.py
 	python3 -B tests/test_bridge_query.py
+	python3 -B tests/test_bounded_header_reader.py
 	python3 -B tests/test_listing_boundary.py
 	python3 -B tests/test_lint_notes.py
 	python3 -B tests/test_writer_query.py
