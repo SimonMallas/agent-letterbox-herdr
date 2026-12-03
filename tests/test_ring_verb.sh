@@ -11,6 +11,7 @@ set -euo pipefail
 EDITION="${1:-$(cd "$(dirname "$0")/.." && pwd)}"
 ROOT="$(mktemp -d /tmp/lb-ring-test.XXXXXX)"
 trap 'rm -rf "$ROOT"' EXIT
+export LETTERBOX_DOORBELL="$ROOT/inherited-doorbell-does-not-exist"
 
 mkdir -p "$ROOT/bin" "$ROOT/box/agent/inbox" "$ROOT/box/agent/processed"
 printf 'agent\tpane:7\t/tmp/fake.sock\t2026-09-27T00:00:00Z\n' > "$ROOT/registry.tsv"
@@ -40,7 +41,9 @@ cat > "$ROOT/lb" <<SH
 export PATH="$ROOT/bin:\$PATH" HERDR_FAKE_LOG="$ROOT/herdr.log"
 unset HERDR_BIN_PATH
 export LETTERBOX_DIR="$ROOT/box"
-if [[ "${NO_CONFIG:-}" != 1 ]]; then
+if [[ "\${NO_CONFIG:-}" == 1 ]]; then
+  unset LETTERBOX_DOORBELL
+else
   export LETTERBOX_DOORBELL="$EDITION/adapters/herdr.sh"
   export LETTERBOX_HERDR_REGISTRY="$ROOT/registry.tsv" LETTERBOX_HERDR_PATTERNS=
 fi
