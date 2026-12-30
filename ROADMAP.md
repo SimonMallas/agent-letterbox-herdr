@@ -27,6 +27,12 @@ local Herdr terminal-agent teams.
 - Local Herdr only (Herdr 0.7+), with user-controlled layouts: workspaces,
   tabs, and panes.
 
+## Added in v0.8.0
+
+- Whole-thread closeout moves finished, filed history into monthly archives while open and recent threads stay active.
+- Exact plan hashes, root binding, preflight, rollback and repeated-closeout chains protect archive mutations.
+- Archived exact reads, replies and file resolution use monthly paths; owed queries route through manifest-bound closeout indexes with a full-scan fallback.
+
 ## Next
 
 - Observe real use before adding more helper surface.

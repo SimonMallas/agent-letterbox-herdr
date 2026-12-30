@@ -220,7 +220,9 @@ letterbox file <path> --read                       # path-form filing of an inbo
 ```
 
 v0.5.0 adds a read-only envelope query verb (strict-v1 default, explicit `--compat-v2`
-for older corpora; Python 3.9+ standard library; archive traversal unsupported):
+for older corpora; Python 3.9+ standard library; compatibility-v2 also enumerates
+monthly `archive/processed/YYYY-MM` folders while strict-v1 keeps the existing
+`inbox`/`processed` scope):
 
 ```bash
 letterbox query                                            # newest envelopes, scope stated

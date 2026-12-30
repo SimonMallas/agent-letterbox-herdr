@@ -129,6 +129,8 @@ See [lifecycle.md](lifecycle.md) for the full state machine.
 
 Automatic terminal input is the default: every letter rings, and setup writes `LETTERBOX_HERDR_SUBMIT=1`. It may submit text already waiting in a target pane buffer, so use dedicated agent panes only. The doorbell contains no task content.
 
+`env.sh` is sourced as shell code when Letterbox loads the box doorbell configuration. It is not a data-only configuration file: anyone allowed to replace it can run commands as the invoking user. Keep it operator-owned and do not grant untrusted writers access to it.
+
 ## Validate
 
 ```bash

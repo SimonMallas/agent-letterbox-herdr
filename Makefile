@@ -26,6 +26,8 @@ test:
 	python3 -B tests/test_bridge_contract.py
 	python3 -B tests/test_desk_dispatch.py
 	python3 -B tests/test_query.py
+	python3 -B tests/test_archive_scanner.py
+	python3 -B tests/test_archive_reader.py
 	python3 -B tests/test_bridge_query.py
 	python3 -B tests/test_bounded_header_reader.py
 	python3 -B tests/test_listing_boundary.py
@@ -33,6 +35,8 @@ test:
 	python3 -B tests/test_writer_query.py
 	python3 -B tests/test_query_mutation.py
 	python3 -B tests/test_owed_view.py
+	python3 -B tests/test_closeout_owed.py
+	python3 -B tests/test_closeout_listing.py
 	python3 -B tests/test_notes_map.py
 	python3 -B tests/test_tidy_line.py
 	./tests/smoke.sh

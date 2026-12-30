@@ -58,7 +58,7 @@ CASES = (
     ("compat-as-default", "bin/letterbox",
      'if [[ "${1:-}" == --compat-v2 ]]; then', 'if true; then'),
     ("archive-silently-ignored", "lib/query/scanner.py",
-     'self.issue(ref + "/archive", "unsupported_archive_layout")', 'pass'),
+     'self.directory(fd, "archive", ref + "/archive", self.archive_root)', 'pass'),
     ("cli-box-resolution-removed", "bin/letterbox",
      '  BOX="$(CDPATH= cd -P -- "$BOX" && pwd -P)"', '  :'),
     ("body-read", "lib/query/envelopes.py",

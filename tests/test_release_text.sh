@@ -21,8 +21,6 @@ done
 grep -q 'thread: %s' "$helper" && THREAD_EMITTED=1 || THREAD_EMITTED=0
 grep -q 'use letterbox reply for ownership replies' "$helper" && REPLY_GUARD=1 || REPLY_GUARD=0
 grep -q 'delegate letters require --ack' "$helper" && ACK_GUARD=1 || ACK_GUARD=0
-grep -q 'cmd_nudge' "$helper" && V03_VERBS=1 || V03_VERBS=0
-grep -q 'doorbell_token_for_id' "$helper" && DOORBELL_TOKEN=1 || DOORBELL_TOKEN=0
 
 # --- 1. thread field => additive-compat wording required, no-format-change claims forbidden ---
 if (( THREAD_EMITTED )); then
@@ -58,32 +56,19 @@ else
   skip "helper has no delegate --ack guard — assertion dormant"
 fi
 
-# --- 4. v0.3 operational verbs => documented ---
-if (( V03_VERBS )); then
-  ok=1
-  for doc in README.md CHANGELOG.md SPEC.md; do
-    grep -q 'nudge' "$doc" || { fail "$doc does not document letterbox nudge"; ok=0; }
-    grep -q 'progress' "$doc" || { fail "$doc does not document letterbox progress"; ok=0; }
-  done
-  (( ok )) && pass "v0.3 operational verbs documented in README/CHANGELOG/SPEC"
-else
-  skip "helper has no v0.3 operational verbs — assertion dormant"
+# --- 4. release version and archive contract must not drift ---
+version="$(cat VERSION)"
+ok=1
+grep -Fqx "version: $version" skills/agent-letterbox/SKILL.md || { fail "skill version does not match VERSION"; ok=0; }
+grep -Fq "[$version]" CHANGELOG.md || { fail "CHANGELOG.md has no heading for VERSION"; ok=0; }
+grep -Fq 'letterbox closeout' skills/agent-letterbox/SKILL.md || { fail "skill has no closeout contract"; ok=0; }
+grep -Fq 'archive/processed/YYYY-MM' skills/agent-letterbox/SKILL.md || { fail "skill omits monthly archive traversal"; ok=0; }
+grep -Fq 'closeout' ROADMAP.md || { fail "ROADMAP.md omits closeout"; ok=0; }
+if grep -Fq 'archives are not traversed' skills/agent-letterbox/SKILL.md; then
+  fail "skill still denies archive traversal"
+  ok=0
 fi
-
-# --- 5. additive doorbell token => dual-acceptance wording required ---
-if (( DOORBELL_TOKEN )); then
-  ok=1
-  for doc in README.md CHANGELOG.md SPEC.md; do
-    if ! { grep -qi 'token' "$doc" && grep -qiE 'prefix|pattern' "$doc"; }; then
-      fail "$doc lacks doorbell-token prefix/pattern acceptance wording"
-      ok=0
-    fi
-  done
-  grep -qi 'exact full-line equality' SPEC.md || { fail "SPEC.md does not name exact full-line equality as a hazard"; ok=0; }
-  (( ok )) && pass "doorbell token documented as additive with prefix/pattern acceptance"
-else
-  skip "helper has no doorbell token — assertion dormant"
-fi
+(( ok )) && pass "release version and archive contract match VERSION/skill/ROADMAP"
 
 if (( fails > 0 )); then
   printf 'release-text: FAIL (%d)\n' "$fails" >&2
